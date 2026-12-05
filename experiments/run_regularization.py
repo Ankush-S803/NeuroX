@@ -43,7 +43,7 @@ def main(epochs):
         print(f"\n=== {name} ===")
         set_seed(config.SEED)
         loaders = make_loaders(split, config.IMG_SIZE_SMALL, grayscale=True, augment=augment)
-        model = SmallCNN(use_bn=bn)
+        model = SmallCNN(use_bn=bn).to(device)  # to GPU before creating the optimizer
         opt = make_optimizer("adam", model.parameters(), lr=1e-3, weight_decay=l2)
         h = train_model(model, loaders, opt, epochs, patience=patience, device=device)
         y_true, y_pred, _ = predict_loader(model, loaders["test"], device)
