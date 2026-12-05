@@ -5,6 +5,8 @@ pandas
 pillow
 scikit-learn
 matplotlib
+tabulate
+scipy
 kagglehub
 fastapi
 uvicorn
