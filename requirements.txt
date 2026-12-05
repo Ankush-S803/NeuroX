@@ -1,0 +1,13 @@
+torch>=2.2
+torchvision>=0.17
+numpy
+pandas
+pillow
+scikit-learn
+matplotlib
+kagglehub
+fastapi
+uvicorn
+python-multipart
+streamlit
+requests
