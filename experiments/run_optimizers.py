@@ -31,14 +31,17 @@ OPTIMIZERS = {
 
 def main(epochs):
     split = load_split(config.RESULTS_DIR / "split.csv")
+    device = get_device()
     histories, summary = {}, {}
     for label, (name, lr) in OPTIMIZERS.items():
         print(f"\n=== {label} (lr={lr}) ===")
         set_seed(config.SEED)  # same starting weights for every optimizer
         loaders = make_loaders(split, config.IMG_SIZE_SMALL, grayscale=True, augment=False)
-        model = SmallCNN(use_bn=True)
+        # Move the model to the GPU BEFORE creating the optimizer: AdaGrad creates
+        # its state tensors immediately, on the device the weights are on.
+        model = SmallCNN(use_bn=True).to(device)
         opt = make_optimizer(name, model.parameters(), lr=lr)
-        h = train_model(model, loaders, opt, epochs, patience=None, device=get_device())
+        h = train_model(model, loaders, opt, epochs, patience=None, device=device)
         histories[label] = h
         summary[label] = {
             "lr": lr,

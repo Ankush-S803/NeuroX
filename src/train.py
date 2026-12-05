@@ -28,7 +28,11 @@ def get_device():
 
 
 def make_optimizer(name, params, lr, weight_decay=0.0):
-    """weight_decay > 0 adds L2 regularisation (penalty on large weights)."""
+    """weight_decay > 0 adds L2 regularisation (penalty on large weights).
+
+    Create the optimizer only AFTER model.to(device): some optimizers
+    (AdaGrad) create their state tensors right away on the weights' device.
+    """
     if name == "sgd":
         return torch.optim.SGD(params, lr=lr, weight_decay=weight_decay)
     if name == "momentum":

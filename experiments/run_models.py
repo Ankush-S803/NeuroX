@@ -41,11 +41,12 @@ def run(name, epochs=None, patience=5, pretrained=True):
     split = load_split(config.RESULTS_DIR / "split.csv")
     loaders = make_loaders(split, s["size"], grayscale=s["gray"], augment=True)
 
-    model = build(name, pretrained)
+    device = get_device()
+    model = build(name, pretrained).to(device)  # to GPU before creating the optimizer
     optimizer = make_optimizer("adam", model.parameters(), lr=s["lr"])
     print(f"\n=== {name}: {count_parameters(model):,} trainable parameters ===")
     history = train_model(model, loaders, optimizer, epochs or s["epochs"],
-                          patience=patience, device=get_device())
+                          patience=patience, device=device)
     history["params"] = count_parameters(model)
 
     config.WEIGHTS_DIR.mkdir(exist_ok=True)
