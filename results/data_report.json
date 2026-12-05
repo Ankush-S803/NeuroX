@@ -1,0 +1,41 @@
+{
+  "md5": {
+    "train_duplicate_groups": 138,
+    "train_extra_copies": 171,
+    "test_duplicate_groups": 15,
+    "test_extra_copies": 16,
+    "train_groups_with_label_conflict": 0
+  },
+  "dhash": {
+    "train_duplicate_groups": 340,
+    "train_extra_copies": 639,
+    "test_duplicate_groups": 101,
+    "test_extra_copies": 142,
+    "train_groups_with_label_conflict": 0
+  },
+  "train_before": 5600,
+  "train_dropped_duplicate_within_train": 381,
+  "train_dropped_also_in_test": 552,
+  "train_after": 4667,
+  "test_size": 1600,
+  "counts": {
+    "train": {
+      "glioma": 1116,
+      "meningioma": 1022,
+      "notumor": 521,
+      "pituitary": 1074
+    },
+    "val": {
+      "glioma": 279,
+      "meningioma": 256,
+      "notumor": 130,
+      "pituitary": 269
+    },
+    "test": {
+      "glioma": 400,
+      "meningioma": 400,
+      "notumor": 400,
+      "pituitary": 400
+    }
+  }
+}

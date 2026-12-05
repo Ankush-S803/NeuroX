@@ -1,0 +1,4 @@
+model,accuracy,precision_macro,recall_macro,f1_macro,test_images
+MLP (sigmoid),0.6212,0.6044,0.6212,0.5945,1600
+SmallCNN,0.6106,0.6418,0.6106,0.5999,1600
+DenseNet-121,0.93,0.9376,0.93,0.9302,1600
