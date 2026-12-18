@@ -5,10 +5,8 @@ Validation data comes from the Training folder.
 """
 from pathlib import Path
 
-import pandas as pd
 import torch
 from PIL import Image
-from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
@@ -27,6 +25,7 @@ def list_images(folder):
 
 def split_train_val(items, val_fraction=config.VAL_FRACTION, seed=config.SEED):
     """Stratified split: each class keeps the same share in train and val."""
+    from sklearn.model_selection import train_test_split  # imported here: the web app never needs it
     labels = [i["label"] for i in items]
     train, val = train_test_split(items, test_size=val_fraction,
                                   stratify=labels, random_state=seed)
@@ -35,6 +34,7 @@ def split_train_val(items, val_fraction=config.VAL_FRACTION, seed=config.SEED):
 
 def save_split(train, val, test, csv_path):
     """Save which file went where, so every experiment uses the same split."""
+    import pandas as pd
     rows = ([(i["path"], i["label"], "train") for i in train] +
             [(i["path"], i["label"], "val") for i in val] +
             [(i["path"], i["label"], "test") for i in test])
@@ -46,6 +46,7 @@ def save_split(train, val, test, csv_path):
 
 def load_split(csv_path):
     """Read the split CSV back -> dict of lists of (path, label)."""
+    import pandas as pd
     df = pd.read_csv(csv_path)
     return {s: list(zip(d["path"], d["label"])) for s, d in df.groupby("split")}
 

@@ -22,6 +22,7 @@ A FastAPI backend and a Streamlit UI serve the final model.
 | 6 | Accuracy, precision, recall, F1, confusion matrix on the Testing folder | `src/evaluate.py`, `experiments/evaluate_models.py` |
 | 7 | Grad-CAM heatmaps (written by hand with PyTorch hooks) | `src/gradcam.py`, `experiments/run_gradcam.py` |
 | 8 | App: upload → MRI check → prediction + confidence + heatmap | `backend/main.py`, `app/streamlit_app.py`, `src/predict.py` |
+| 9 | Web app (landing page + analyze page) served by FastAPI, ready for Hugging Face Spaces | `web/`, `deploy/huggingface/` |
 
 ## Folder structure
 
@@ -32,6 +33,8 @@ NeuroX/
 ├── experiments/                  # one script per step; each writes to results/
 ├── backend/main.py               # FastAPI server
 ├── app/streamlit_app.py          # Streamlit user interface
+├── web/                          # web app pages (landing + analyze), served by FastAPI
+├── deploy/huggingface/           # Dockerfile and Space README for Hugging Face Spaces
 ├── results/                      # metrics (JSON/CSV) and figures (PNG) from the Colab run
 ├── weights/                      # trained models (.pt, not stored in git)
 └── requirements.txt
@@ -89,6 +92,20 @@ The app first checks the image with the autoencoder. If the reconstruction error
 the threshold, it says the image does not look like a brain MRI and makes no prediction.
 (This check catches noise-like images but not most photos; see Results.)
 Otherwise it shows the class, the confidence, all four probabilities and the Grad-CAM heatmap.
+
+The same FastAPI server also serves a web app: open http://localhost:8000 for the landing page
+and http://localhost:8000/analyze to upload a scan. It gives the same results as the Streamlit app.
+
+### 3. Deploy on Hugging Face Spaces (free)
+
+1. Sign in at huggingface.co and create a new Space. Choose **Docker** as the SDK and the free CPU hardware.
+2. In the Space's **Files** tab, upload `README.md` and `Dockerfile` from `deploy/huggingface/`
+   (replace the Space's own README).
+3. In the Space, create a folder `weights/` and upload `densenet.pt` and `autoencoder.pt` into it.
+4. Wait for the build to finish (a few minutes). The Space then shows the landing page.
+
+The Dockerfile downloads this GitHub repository, so after you push new code,
+open the Space's **Settings** and select **Factory rebuild** to update it.
 
 ## Results
 

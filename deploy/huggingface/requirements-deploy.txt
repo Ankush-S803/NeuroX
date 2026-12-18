@@ -1,0 +1,7 @@
+# Only what the web app needs at run time (torch and torchvision are installed separately as CPU builds)
+fastapi
+uvicorn
+python-multipart
+pillow
+numpy
+matplotlib

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analyze a scan - NeuroX</title>
+  <link rel="icon" href="/static/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="NeuroX home">
+        <img src="/static/assets/logo.svg" alt="" width="30" height="30">
+        <span>NeuroX</span>
+      </a>
+      <nav class="nav" aria-label="Pages">
+        <a href="/#how">How it works</a>
+        <a href="/#results">Results</a>
+      </nav>
+      <a class="btn btn-ghost btn-small" href="/">Home</a>
+    </div>
+  </header>
+
+  <main class="analyze">
+    <div class="wrap">
+      <div class="analyze-head">
+        <h1>Analyze a brain MRI slice</h1>
+        <p>Choose one MRI slice (JPG, PNG or BMP), then select Analyze scan. Educational use only: the result is not a diagnosis.</p>
+      </div>
+
+      <div class="workspace">
+        <!-- left: the viewer -->
+        <div>
+          <div class="viewer upload" id="viewer">
+            <label class="dropzone" id="dropzone" for="file">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="6" y="6" width="36" height="36" rx="6" stroke="#c9d8e2" stroke-width="2"/>
+                <path d="M24 31V17m0 0-6 6m6-6 6 6" stroke="#f2a33a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="big">Drop an MRI slice here</span>
+              <span class="small">or click to choose a file</span>
+            </label>
+            <input type="file" id="file" accept="image/jpeg,image/png,image/bmp" class="hidden">
+            <img class="preview hidden" id="img-original" alt="Uploaded MRI slice">
+            <img class="preview hidden" id="img-cam" alt="Grad-CAM heatmap of the uploaded slice">
+            <div class="toggle hidden" id="toggle" role="group" aria-label="Image view">
+              <button type="button" data-view="original" aria-pressed="false">Original</button>
+              <button type="button" data-view="cam" aria-pressed="true">Grad-CAM</button>
+            </div>
+            <div class="scanline" aria-hidden="true"></div>
+          </div>
+          <div class="viewer-bar hidden" id="viewer-bar">
+            <span class="name" id="file-name"></span>
+            <label for="file" class="btn btn-ghost btn-small" tabindex="0" id="change">Change image</label>
+          </div>
+        </div>
+
+        <!-- right: the report -->
+        <section class="report" aria-live="polite">
+          <div class="r-title">Report</div>
+
+          <div class="empty" id="state-empty">
+            <p id="empty-text">Choose an MRI slice on the left. The report appears here after the analysis.</p>
+            <button class="btn btn-primary" id="analyze" disabled>Analyze scan</button>
+            <p class="note">The first scan after the app wakes up can take up to a minute while the models load.</p>
+          </div>
+
+          <div class="hidden" id="state-result">
+            <span class="status" id="status"></span>
+            <h2 class="finding" id="finding"></h2>
+            <p class="finding-desc" id="finding-desc"></p>
+            <div class="confidence">
+              <span class="label">Confidence</span>
+              <span class="value" id="conf-value"></span>
+              <div class="meter"><span id="conf-bar" style="width:0"></span></div>
+            </div>
+            <p class="lowconf hidden" id="lowconf"></p>
+            <div class="probs">
+              <h3>All four classes</h3>
+              <div id="prob-list"></div>
+            </div>
+            <details class="tech">
+              <summary>Technical details</summary>
+              <ul id="tech-list"></ul>
+            </details>
+            <button class="btn btn-ghost again" data-reset>Analyze another scan</button>
+          </div>
+
+          <div class="hidden" id="state-rejected">
+            <span class="status alert" id="rej-status"></span>
+            <h2 class="finding">Not a brain MRI</h2>
+            <p class="finding-desc">The MRI check could not rebuild this image well, so it does not look like the scans the model was trained on. No tumor prediction was made.</p>
+            <details class="tech" open>
+              <summary>Technical details</summary>
+              <ul id="rej-tech"></ul>
+            </details>
+            <button class="btn btn-ghost again" data-reset>Try another image</button>
+          </div>
+
+          <div class="hidden" id="state-error">
+            <p class="error" id="error-text"></p>
+            <button class="btn btn-ghost again" data-reset>Try again</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Educational project. Not a medical device and not for diagnosis.</p>
+      <a href="https://github.com/Ankush-S803/NeuroX">Source code on GitHub</a>
+    </div>
+  </footer>
+
+  <script src="/static/analyze.js"></script>
+</body>
+</html>
