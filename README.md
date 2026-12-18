@@ -22,6 +22,7 @@ A FastAPI backend and a Streamlit UI serve the final model.
 | 6 | Accuracy, precision, recall, F1, confusion matrix on the Testing folder | `src/evaluate.py`, `experiments/evaluate_models.py` |
 | 7 | Grad-CAM heatmaps (written by hand with PyTorch hooks) | `src/gradcam.py`, `experiments/run_gradcam.py` |
 | 8 | App: upload → MRI check → prediction + confidence + heatmap | `backend/main.py`, `app/streamlit_app.py`, `src/predict.py` |
+| 9 | Web app (landing page + analyze page) served by FastAPI | `web/` |
 
 ## Folder structure
 
@@ -32,6 +33,7 @@ NeuroX/
 ├── experiments/                  # one script per step; each writes to results/
 ├── backend/main.py               # FastAPI server
 ├── app/streamlit_app.py          # Streamlit user interface
+├── web/                          # web app pages (landing + analyze), served by FastAPI
 ├── results/                      # metrics (JSON/CSV) and figures (PNG) from the Colab run
 ├── weights/                      # trained models (.pt, not stored in git)
 └── requirements.txt
@@ -89,6 +91,9 @@ The app first checks the image with the autoencoder. If the reconstruction error
 the threshold, it says the image does not look like a brain MRI and makes no prediction.
 (This check catches noise-like images but not most photos; see Results.)
 Otherwise it shows the class, the confidence, all four probabilities and the Grad-CAM heatmap.
+
+The same FastAPI server also serves a web app: open http://localhost:8000 for the landing page
+and http://localhost:8000/analyze to upload a scan. It gives the same results as the Streamlit app.
 
 ## Results
 

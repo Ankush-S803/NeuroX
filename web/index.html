@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroX - Brain MRI Tumor Classifier</title>
+  <meta name="description" content="A student deep-learning project that classifies brain MRI slices and shows a Grad-CAM heatmap. Educational use only.">
+  <link rel="icon" href="/static/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="NeuroX home">
+        <img src="/static/assets/logo.svg" alt="" width="30" height="30">
+        <span>NeuroX</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#classes">What it detects</a>
+        <a href="#results">Results</a>
+      </nav>
+      <a class="btn btn-primary btn-small" href="/analyze">Analyze a scan</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>See what a neural network sees in a brain MRI</h1>
+          <p class="lede">Upload a brain MRI slice. NeuroX checks that it really is an MRI, predicts whether it shows a glioma, meningioma, pituitary tumor or no tumor, and highlights the regions behind its answer.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="/analyze">Analyze a scan</a>
+            <a class="btn btn-ghost" href="#how">How it works</a>
+          </div>
+          <p class="fine">A student deep-learning project. Not a medical device.</p>
+        </div>
+
+        <figure class="viewer" aria-label="Example: a coronal MRI slice with its Grad-CAM heatmap">
+          <div class="stack">
+            <img src="/static/assets/hero-mri.png" alt="Coronal brain MRI slice from the test set">
+            <img class="cam" src="/static/assets/hero-cam.png" alt="The same slice with a Grad-CAM heatmap over the pituitary region">
+          </div>
+          <div class="scanline" aria-hidden="true"></div>
+          <div class="readout tl">Test image<br><b>Coronal slice</b></div>
+          <div class="readout tr">Model<br><b>DenseNet-121</b></div>
+          <div class="readout bl">Prediction<br><b>Pituitary tumor</b></div>
+          <div class="readout br">Confidence<br><b>1.00</b></div>
+        </figure>
+      </div>
+    </section>
+
+    <div class="notice" role="note">
+      <div class="wrap">
+        <strong>Educational project.</strong>
+        <span>Predictions can be wrong and must never be used for a health decision. Only a doctor can diagnose a brain tumor.</span>
+      </div>
+    </div>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <h2>Three checks, one after another</h2>
+        <p class="intro">Every uploaded image goes through the same pipeline. If the first check fails, the other two never run.</p>
+        <ol class="steps">
+          <li>
+            <h3>Is it a brain MRI?</h3>
+            <p>A denoising autoencoder, trained only on MRI slices, tries to rebuild the image. A poor rebuild means the image does not look like the scans it learned from, so it is rejected.</p>
+          </li>
+          <li>
+            <h3>Which class?</h3>
+            <p>DenseNet-121, pretrained on ImageNet and fine-tuned on brain MRI slices, gives a probability for each of the four classes.</p>
+          </li>
+          <li>
+            <h3>Why that answer?</h3>
+            <p>Grad-CAM follows the model's gradients back to its last convolutional block and paints the regions that pushed it toward its answer.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="classes">
+      <div class="wrap">
+        <h2>What it can tell apart</h2>
+        <p class="intro">The model was trained on the four classes of the Kaggle Brain Tumor MRI dataset. The bar shows how many test scans of each class it found.</p>
+        <div class="classes">
+          <div class="class-row">
+            <h3>Glioma</h3>
+            <p>A tumor that starts in the glial cells, which support and protect the brain's nerve cells.</p>
+            <div class="recall" data-class="glioma"></div>
+          </div>
+          <div class="class-row">
+            <h3>Meningioma</h3>
+            <p>A tumor of the meninges, the thin layers that cover the brain and spinal cord. Most grow slowly.</p>
+            <div class="recall" data-class="meningioma"></div>
+          </div>
+          <div class="class-row">
+            <h3>Pituitary tumor</h3>
+            <p>A growth in the pituitary gland at the base of the brain, which controls many of the body's hormones.</p>
+            <div class="recall" data-class="pituitary"></div>
+          </div>
+          <div class="class-row">
+            <h3>No tumor</h3>
+            <p>The model sees no tumor in the slice.</p>
+            <div class="recall" data-class="notumor"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="results">
+      <div class="wrap">
+        <h2>How well it works</h2>
+        <p class="intro">Scores on the dataset's Testing folder: scans none of the models saw during training. Duplicates of these scans were removed from the training data first.</p>
+        <div class="results-grid">
+          <table class="models" aria-describedby="results">
+            <thead>
+              <tr><th>Model</th><th class="num">Accuracy</th><th class="num">F1 (macro)</th></tr>
+            </thead>
+            <tbody id="model-rows">
+              <tr><td colspan="3">Loading results…</td></tr>
+            </tbody>
+          </table>
+          <ul class="caveats">
+            <li><strong>Transfer learning wins.</strong> The pretrained DenseNet-121 beats both models trained from scratch by a wide margin.</li>
+            <li><strong>Its most common mistake</strong> is calling a glioma or meningioma "no tumor", the most dangerous kind of error.</li>
+            <li><strong>The MRI check has limits.</strong> It rejects noise-like images but lets most everyday photos through, so only upload MRI slices.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap">
+        <h2>Try it on a test MRI slice</h2>
+        <a class="btn btn-primary" href="/analyze">Analyze a scan</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>NeuroX: a deep-learning course project built with PyTorch, FastAPI and Grad-CAM. Educational use only.</p>
+      <a href="https://github.com/Ankush-S803/NeuroX">Source code on GitHub</a>
+    </div>
+  </footer>
+
+  <script src="/static/landing.js"></script>
+</body>
+</html>
